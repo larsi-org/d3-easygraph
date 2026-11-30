@@ -72,6 +72,26 @@ test('the sigma band widens the y domain to its own extent when minmax is off', 
   expect(yDomain).toEqual([2, 18]);
 });
 
+test('with bands on, points without band fields still set the y domain by their values', async ({ page }) => {
+  await page.goto(FIXTURE);
+  const yDomain = await page.evaluate(() => {
+    var wrap = document.createElement('div');
+    document.body.appendChild(wrap);
+    var g = d3.easygraph.line({ container: wrap, height: 200, lines: true, bands: true });
+    g.update([[
+      { x: 0, y: 0.5 },   // a sum per bucket has no min/max (rain)
+      { x: 1, y: 3.1 }
+    ], [
+      { x: 0, y: 2, min: 1, max: 2.5 }
+    ]]);
+    var domain = g.y.$scale.domain();
+    g.destroy();
+    wrap.remove();
+    return domain;
+  });
+  expect(yDomain).toEqual([0.5, 3.1]);
+});
+
 test('a series whose point count changes snaps its path instantly instead of morphing', async ({ page }) => {
   await page.goto(FIXTURE);
   const { dSoonAfter, finalD } = await page.evaluate(() => {

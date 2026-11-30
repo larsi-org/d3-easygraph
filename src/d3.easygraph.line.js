@@ -279,8 +279,10 @@ d3.easygraph.line = function(config) {
           // a single combined pass using plain Math.min/max on the two raw values wouldn't.
           function nestedMin(key) { return d3.min(data, function(a) { return d3.min(a, function(d) { return d[key]; }); }); }
           function nestedMax(key) { return d3.max(data, function(a) { return d3.max(a, function(d) { return d[key]; }); }); }
-          var ribbonMin = d3.min([_bandSet().minmax ? nestedMin('min') : undefined, _bandSet().sigma ? nestedMin('sigmaMin') : undefined]);
-          var ribbonMax = d3.max([_bandSet().minmax ? nestedMax('max') : undefined, _bandSet().sigma ? nestedMax('sigmaMax') : undefined]);
+          // The values themselves count too: a point may carry no band at all (a sum, a single
+          // reading), and a series of such points would otherwise fall back to [0, 1].
+          var ribbonMin = d3.min([_bandSet().minmax ? nestedMin('min') : undefined, _bandSet().sigma ? nestedMin('sigmaMin') : undefined, nestedMin('y')]);
+          var ribbonMax = d3.max([_bandSet().minmax ? nestedMax('max') : undefined, _bandSet().sigma ? nestedMax('sigmaMax') : undefined, nestedMax('y')]);
           yDomain = (ribbonMin === undefined) ? [0, 1] : [ribbonMin, ribbonMax];
         } else {
           var yValues = _nestedValues(data, function(d) { return d.y; });

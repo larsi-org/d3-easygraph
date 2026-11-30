@@ -31,6 +31,11 @@ All notable changes to this project are documented here. Format loosely follows
 - **The line chart's default tooltip time is the `'datetime'` format's tooltip form** instead of its
   own copy of the same string; the text is unchanged (`%Y-%m-%d %H:%M`).
 
+### Fixed
+- **A line chart with bands on fits its y axis to the values too**, not only to the points' band
+  fields: a series whose points carry no `min`/`max` (a sum per bucket, such as rain) used to get the
+  fallback domain `[0, 1]` and was cut off above 1.
+
 ## [0.10.0] - 2026-11-16
 
 Every item under Changed and Removed breaks 0.9.0 code.
